@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sepet – BGshop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="logo">BG<span>shop</span></a>
+    <div class="nav-links">
+      <a href="index.html">Ana Sayfa</a>
+      <a href="products.html">Ürünler</a>
+      <a href="cart.html" class="active">Sepet <span class="cart-count" id="cartCount">0</span></a>
+    </div>
+  </nav>
+
+  <div class="page-title">
+    <h1>Sepet</h1>
+    <p>Ödeme adımı şimdilik yok; sadece sepet görünümü.</p>
+  </div>
+
+  <section class="cart-section">
+    <div class="cart-container" id="cartContainer"></div>
+  </section>
+
+  <footer>
+    <p>BGshop — HTML, CSS ve JavaScript</p>
+    <p class="footer-note">Kaynak: <a href="https://fakestoreapi.com" target="_blank">fakestoreapi.com</a></p>
+  </footer>
+
+  <script src="cart.js"></script>
+  <script>
+    updateCartCount();
+    renderCart();
+
+    function renderCart() {
+      const cart = getCart();
+      const container = document.getElementById('cartContainer');
+
+      if (cart.length === 0) {
+        container.innerHTML =
+          '<div class="empty-cart">' +
+          '<p>Sepetiniz boş.</p>' +
+          '<a href="products.html" class="btn-primary">Alışverişe devam</a>' +
+          '</div>';
+        return;
+      }
+
+      let total = 0;
+      let pieces = 0;
+      for (let i = 0; i < cart.length; i++) {
+        total += cart[i].price * cart[i].quantity;
+        pieces += cart[i].quantity;
+      }
+
+      let rows = '';
+      for (let k = 0; k < cart.length; k++) {
+        const item = cart[k];
+        const line = (item.price * item.quantity).toFixed(2);
+        rows +=
+          '<div class="cart-item">' +
+          '<img src="' + item.image + '" alt="" class="cart-item-img" />' +
+          '<div class="cart-item-info">' +
+          '<h3>' + item.title + '</h3>' +
+          '<p class="cart-item-price">$' + item.price + '</p>' +
+          '</div>' +
+          '<div class="cart-item-controls">' +
+          '<button type="button" class="qty-btn" onclick="changeQty(' + item.id + ', -1)">−</button>' +
+          '<span class="qty">' + item.quantity + '</span>' +
+          '<button type="button" class="qty-btn" onclick="changeQty(' + item.id + ', 1)">+</button>' +
+          '</div>' +
+          '<p class="item-total">$' + line + '</p>' +
+          '<button type="button" class="remove-btn" onclick="removeFromCart(' + item.id + ')">Kaldır</button>' +
+          '</div>';
+      }
+
+      container.innerHTML =
+        '<div class="cart-items">' +
+        rows +
+        '</div>' +
+        '<div class="cart-summary">' +
+        '<h2>Özet</h2>' +
+        '<div class="summary-row">' +
+        '<span>Ürünler (' + pieces + ' adet)</span>' +
+        '<span>$' + total.toFixed(2) + '</span>' +
+        '</div>' +
+        '<div class="summary-row">' +
+        '<span>Kargo</span>' +
+        '<span class="free">Ücretsiz</span>' +
+        '</div>' +
+        '<div class="summary-row total-row">' +
+        '<span>Toplam</span>' +
+        '<span>$' + total.toFixed(2) + '</span>' +
+        '</div>' +
+        '<button type="button" class="btn-primary checkout-btn" onclick="alert(\'Ödeme sayfası henüz yok.\')">Ödemeye geç</button>' +
+        '<button type="button" class="clear-cart" onclick="clearAll()">Sepeti temizle</button>' +
+        '</div>';
+    }
+
+    function changeQty(id, delta) {
+      let cart = getCart();
+      let found = null;
+      for (let i = 0; i < cart.length; i++) {
+        if (cart[i].id === id) {
+          found = cart[i];
+          break;
+        }
+      }
+      if (!found) return;
+      found.quantity += delta;
+      if (found.quantity <= 0) {
+        const next = [];
+        for (let j = 0; j < cart.length; j++) {
+          if (cart[j].id !== id) next.push(cart[j]);
+        }
+        cart = next;
+      }
+      saveCart(cart);
+      updateCartCount();
+      renderCart();
+    }
+
+    function clearAll() {
+      saveCart([]);
+      updateCartCount();
+      renderCart();
+    }
+  </script>
+</body>
+
+</html>

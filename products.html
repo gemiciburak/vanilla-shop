@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ürünler – BGshop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="logo">BG<span>shop</span></a>
+    <div class="nav-links">
+      <a href="index.html">Ana Sayfa</a>
+      <a href="products.html" class="active">Ürünler</a>
+      <a href="cart.html">Sepet <span class="cart-count" id="cartCount">0</span></a>
+    </div>
+  </nav>
+
+  <div class="page-title">
+    <h1>Ürünler</h1>
+    <p>Listeyi FakeStore API ile çekiyorum.</p>
+  </div>
+
+  <!-- ana sayfadan ?category= gelirse filtre butonu seçiliyor -->
+  <section class="filters-section">
+    <div class="filters-row">
+      <input type="text" id="searchInput" class="search-input" placeholder="Ürün ara" />
+
+      <div class="filter-chips" id="filterChips">
+        <button type="button" class="filter-btn active" data-category="all">Tümü</button>
+        <button type="button" class="filter-btn" data-category="electronics">Elektronik</button>
+        <button type="button" class="filter-btn" data-category="jewelery">Mücevher</button>
+        <button type="button" class="filter-btn" data-category="men's clothing">Erkek</button>
+        <button type="button" class="filter-btn" data-category="women's clothing">Kadın</button>
+      </div>
+
+      <select id="sortSelect" class="sort-select">
+        <option value="default">Sıralama: varsayılan</option>
+        <option value="price-asc">Fiyat: düşük → yüksek</option>
+        <option value="price-desc">Fiyat: yüksek → düşük</option>
+        <option value="rating">Puana göre</option>
+      </select>
+    </div>
+  </section>
+
+  <section class="products-section">
+    <p class="result-count" id="resultCount"></p>
+    <div class="product-grid" id="productGrid">
+      <p class="loading">Yükleniyor…</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>BGshop — HTML, CSS ve JavaScript</p>
+    <p class="footer-note">Kaynak: <a href="https://fakestoreapi.com" target="_blank">fakestoreapi.com</a></p>
+  </footer>
+
+  <script src="cart.js"></script>
+  <script>
+    updateCartCount();
+
+    let allProducts = [];
+    let currentCategory = 'all';
+    let currentSearch = '';
+    let currentSort = 'default';
+
+    fetch('https://fakestoreapi.com/products')
+      .then(function (res) {
+        return res.json();
+      })
+      .then(function (products) {
+        allProducts = products;
+
+        const params = new URLSearchParams(window.location.search);
+        const fromUrl = params.get('category');
+        if (fromUrl) {
+          currentCategory = fromUrl;
+          setActiveFilter(fromUrl);
+        }
+
+        renderList(allProducts);
+      })
+      .catch(function () {
+        document.getElementById('productGrid').innerHTML = '<p class="error">Ürünler yüklenemedi.</p>';
+      });
+
+    function renderList(products) {
+      const grid = document.getElementById('productGrid');
+      const countEl = document.getElementById('resultCount');
+
+      let list = [];
+      for (let i = 0; i < products.length; i++) {
+        const p = products[i];
+        const okCat = currentCategory === 'all' || p.category === currentCategory;
+        const q = currentSearch.toLowerCase();
+        const okSearch = p.title.toLowerCase().indexOf(q) !== -1;
+        if (okCat && okSearch) list.push(p);
+      }
+
+      if (currentSort === 'price-asc') {
+        list.sort(function (a, b) {
+          return a.price - b.price;
+        });
+      } else if (currentSort === 'price-desc') {
+        list.sort(function (a, b) {
+          return b.price - a.price;
+        });
+      } else if (currentSort === 'rating') {
+        list.sort(function (a, b) {
+          return b.rating.rate - a.rating.rate;
+        });
+      }
+
+      countEl.textContent = list.length + ' ürün listeleniyor';
+
+      if (list.length === 0) {
+        grid.innerHTML = '<p class="error">Kriterlere uyan ürün yok.</p>';
+        return;
+      }
+
+      let html = '';
+      for (let j = 0; j < list.length; j++) {
+        const product = list[j];
+        const stars = Math.round(product.rating.rate);
+        let starStr = '';
+        for (let s = 0; s < stars; s++) starStr += '★';
+        for (let t = 0; t < 5 - stars; t++) starStr += '☆';
+        const safeTitle = product.title.replace(/'/g, "\\'");
+        html +=
+          '<div class="product-card">' +
+          '<div class="product-img">' +
+          '<img src="' + product.image + '" alt="' + product.title + '" />' +
+          '</div>' +
+          '<div class="product-info">' +
+          '<p class="product-category">' + product.category + '</p>' +
+          '<h3 class="product-title">' + product.title + '</h3>' +
+          '<div class="rating">' +
+          starStr +
+          ' <span class="rating-count">(' + product.rating.count + ')</span>' +
+          '</div>' +
+          '<div class="product-bottom">' +
+          '<span class="product-price">$' + product.price + '</span>' +
+          '<button type="button" class="add-to-cart" onclick="addToCart(' + product.id + ', \'' + safeTitle + '\', ' + product.price + ', \'' + product.image + '\')">Sepete ekle</button>' +
+          '</div>' +
+          '</div>' +
+          '</div>';
+      }
+      grid.innerHTML = html;
+    }
+
+    document.getElementById('filterChips').addEventListener('click', function (e) {
+      if (!e.target.classList.contains('filter-btn')) return;
+      setActiveFilter(e.target.dataset.category);
+      currentCategory = e.target.dataset.category;
+      renderList(allProducts);
+    });
+
+    function setActiveFilter(category) {
+      const buttons = document.querySelectorAll('.filter-btn');
+      for (let b = 0; b < buttons.length; b++) {
+        const btn = buttons[b];
+        if (btn.dataset.category === category) btn.classList.add('active');
+        else btn.classList.remove('active');
+      }
+    }
+
+    document.getElementById('searchInput').addEventListener('input', function (e) {
+      currentSearch = e.target.value;
+      renderList(allProducts);
+    });
+
+    document.getElementById('sortSelect').addEventListener('change', function (e) {
+      currentSort = e.target.value;
+      renderList(allProducts);
+    });
+  </script>
+</body>
+
+</html>

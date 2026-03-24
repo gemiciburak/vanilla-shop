@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BGshop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="logo">BG<span>shop</span></a>
+    <div class="nav-links">
+      <a href="index.html" class="active">Ana Sayfa</a>
+      <a href="products.html">Ürünler</a>
+      <a href="cart.html">Sepet <span class="cart-count" id="cartCount">0</span></a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-content">
+      <p class="hero-tag">Yeni ürünler ekleniyor</p>
+      <h1>Alışverişe<br><em>buradan başla</em></h1>
+      <p class="hero-sub">Liste harici bir API üzerinden geliyor. Sepet ise tarayıcıda tutuluyor; ödeme adımı yok.</p>
+      <a href="products.html" class="btn-primary">Ürünleri gör</a>
+    </div>
+    <div class="hero-visual">
+      <div class="blob"></div>
+      <div class="floating-card card1">
+        <span>🛍️</span>
+        <p>Geniş ürün seçimi</p>
+      </div>
+      <div class="floating-card card2">
+        <span>⚡</span>
+        <p>Hızlı sayfa geçişi</p>
+      </div>
+      <div class="floating-card card3">
+        <span>💾</span>
+        <p>Sepet kaybolmaz</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="categories">
+    <h2>Kategoriler</h2>
+    <div class="category-grid">
+      <a href="products.html?category=electronics" class="category-card">
+        <span>💻</span>
+        <p>Elektronik</p>
+      </a>
+      <a href="products.html?category=jewelery" class="category-card">
+        <span>💍</span>
+        <p>Mücevher</p>
+      </a>
+      <a href="products.html?category=men's clothing" class="category-card">
+        <span>👔</span>
+        <p>Erkek giyim</p>
+      </a>
+      <a href="products.html?category=women's clothing" class="category-card">
+        <span>👗</span>
+        <p>Kadın giyim</p>
+      </a>
+    </div>
+  </section>
+
+  <section class="featured">
+    <div class="section-header">
+      <h2>Öne çıkanlar</h2>
+      <a href="products.html" class="link-all">Tümünü gör</a>
+    </div>
+    <div class="product-grid" id="featuredGrid"></div>
+  </section>
+
+  <footer>
+    <p>BGshop — HTML, CSS ve JavaScript</p>
+    <p class="footer-note">Kaynak: <a href="https://fakestoreapi.com" target="_blank">fakestoreapi.com</a></p>
+  </footer>
+
+  <script src="cart.js"></script>
+  <script>
+    updateCartCount();
+
+    fetch('https://fakestoreapi.com/products?limit=4')
+      .then(function (res) {
+        return res.json();
+      })
+      .then(function (products) {
+        const grid = document.getElementById('featuredGrid');
+        for (let p = 0; p < products.length; p++) {
+          const product = products[p];
+          const safeTitle = product.title.replace(/'/g, "\\'");
+          grid.innerHTML +=
+            '<div class="product-card">' +
+            '<div class="product-img">' +
+            '<img src="' + product.image + '" alt="' + product.title + '" />' +
+            '</div>' +
+            '<div class="product-info">' +
+            '<p class="product-category">' + product.category + '</p>' +
+            '<h3 class="product-title">' + product.title + '</h3>' +
+            '<div class="product-bottom">' +
+            '<span class="product-price">$' + product.price + '</span>' +
+            '<button type="button" class="add-to-cart" onclick="addToCart(' + product.id + ', \'' + safeTitle + '\', ' + product.price + ', \'' + product.image + '\')">Sepete ekle</button>' +
+            '</div>' +
+            '</div>' +
+            '</div>';
+        }
+      })
+      .catch(function () {
+        document.getElementById('featuredGrid').innerHTML = '<p class="error">Ürünler yüklenemedi.</p>';
+      });
+  </script>
+</body>
+
+</html>
